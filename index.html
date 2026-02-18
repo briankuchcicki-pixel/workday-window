@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workday Windows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', Arial, sans-serif;
+    background: #14232E;
+    color: #FFFFFF;
+    min-height: 100vh;
+    padding: 40px 24px 60px;
+  }
+
+  header { text-align: center; margin-bottom: 48px; }
+
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .logo-img { height: 48px; width: auto; display: block; }
+
+  h1 {
+    font-size: clamp(30px, 5vw, 52px);
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    color: #FFFFFF;
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    margin-top: 10px;
+    font-size: 15px;
+    font-weight: 300;
+    color: #94B0B9;
+    letter-spacing: 0.02em;
+  }
+
+  /* Toggle group row */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+  }
+
+  .toggle-group {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .tog-btn {
+    background: none;
+    border: 1px solid rgba(69,140,153,0.4);
+    color: #94B0B9;
+    font-family: 'Inter', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    padding: 7px 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .toggle-group .tog-btn:first-child { border-radius: 100px 0 0 100px; border-right: none; }
+  .toggle-group .tog-btn:last-child  { border-radius: 0 100px 100px 0; }
+
+  .tog-btn.active { background: #458C99; color: #FFFFFF; border-color: #458C99; }
+  .tog-btn:not(.active):hover { background: rgba(69,140,153,0.1); color: #FFFFFF; }
+
+  .controls-divider {
+    width: 1px;
+    height: 22px;
+    background: rgba(69,140,153,0.25);
+  }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: #1C2F3D;
+    border-radius: 16px;
+    padding: 28px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+
+  .card-header { text-align: center; }
+
+  .region {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #94B0B9;
+    margin-bottom: 4px;
+  }
+
+  .tz-label { font-size: 17px; font-weight: 500; color: #FFFFFF; }
+
+  /* Clock */
+  .clock-wrap { position: relative; width: 140px; height: 140px; }
+
+  .clock-face {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: #14232E;
+    border: 2.5px solid #458C99;
+    position: relative;
+  }
+
+  .clock-face::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 1px solid rgba(69,140,153,0.15);
+  }
+
+  .hand {
+    position: absolute;
+    bottom: 50%; left: 50%;
+    transform-origin: bottom center;
+    border-radius: 4px;
+  }
+
+  .hour-hand { width: 4px; height: 36px; margin-left: -2px; background: #FFFFFF; }
+  .min-hand  { width: 3px; height: 48px; margin-left: -1.5px; background: #DBE5E8; }
+  .sec-hand  { width: 1.5px; height: 54px; margin-left: -0.75px; background: #458C99; }
+
+  .center-dot {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #458C99;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+  }
+
+  .ticks { position: absolute; inset: 0; border-radius: 50%; }
+
+  .tick {
+    position: absolute;
+    width: 1.5px; height: 6px;
+    background: rgba(148,176,185,0.4);
+    left: 50%; top: 6px;
+    transform-origin: 50% 64px;
+    margin-left: -0.75px;
+    border-radius: 2px;
+  }
+
+  .tick.major { width: 2px; height: 9px; background: rgba(148,176,185,0.7); }
+
+  .digital-time {
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    color: #FFFFFF;
+  }
+
+  .digital-time span { font-size: 14px; color: #94B0B9; margin-left: 3px; }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 100px;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .status-badge.available {
+    background: rgba(69,140,153,0.18);
+    color: #6EC6D2;
+    border: 1px solid rgba(69,140,153,0.4);
+  }
+
+  .status-badge.offline {
+    background: rgba(255,255,255,0.06);
+    color: #94B0B9;
+    border: 1px solid rgba(255,255,255,0.1);
+    font-size: 11px;
+  }
+
+  .pulse {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #458C99;
+    flex-shrink: 0;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.4; transform: scale(0.75); }
+  }
+
+  .divider { width: 40px; height: 1px; background: rgba(69,140,153,0.2); border-radius: 2px; }
+
+  footer {
+    text-align: center;
+    margin-top: 52px;
+    font-size: 12px;
+    color: rgba(148,176,185,0.5);
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap">
+    <!-- Stacked white logo on dark bg — rendered inline SVG recreating the uploaded logo -->
+    <svg viewBox="0 0 320 110" height="56" xmlns="http://www.w3.org/2000/svg" aria-label="Visiting Media">
+      <!-- VISITING text -->
+      <text x="160" y="44" text-anchor="middle"
+            font-family="Inter,Arial,sans-serif"
+            font-size="46" font-weight="600"
+            letter-spacing="6" fill="#FFFFFF">VISITING</text>
+      <!-- WM wave mark in azure -->
+      <path d="M36 90 Q46 62 58 90 Q70 118 82 90 Q94 62 106 90"
+            stroke="#458C99" stroke-width="6"
+            stroke-linecap="round" stroke-linejoin="round"
+            fill="none"/>
+      <!-- MEDIA text -->
+      <text x="200" y="104" text-anchor="middle"
+            font-family="Inter,Arial,sans-serif"
+            font-size="46" font-weight="600"
+            letter-spacing="6" fill="#FFFFFF">MEDIA</text>
+    </svg>
+  </div>
+
+  <h1 id="pageTitle">Workday Windows</h1>
+  <p class="subtitle" id="pageSubtitle">Real-time availability across your global team</p>
+
+  <div class="controls">
+    <!-- Language -->
+    <div class="toggle-group" id="langToggle">
+      <button class="tog-btn active" onclick="setLang('en')">EN</button>
+      <button class="tog-btn"        onclick="setLang('es')">ES</button>
+    </div>
+
+    <div class="controls-divider"></div>
+
+    <!-- Clock format -->
+    <div class="toggle-group" id="fmtToggle">
+      <button class="tog-btn active" onclick="setFmt(12)">12H</button>
+      <button class="tog-btn"        onclick="setFmt(24)">24H</button>
+    </div>
+  </div>
+</header>
+
+<div class="grid" id="clockGrid"></div>
+
+<footer id="footerText"></footer>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────
+let currentLang = 'en';
+let currentFmt  = 12;
+
+// ── Strings ───────────────────────────────────────────────────────
+const strings = {
+  en: {
+    title:    'Workday Windows',
+    subtitle: 'Real-time availability across your global team',
+    footer:   'Updates every second · Working hours: 8:00 AM – 6:00 PM local time',
+    available: 'Available',
+    regions: { 'US': 'US', 'South America': 'South America', 'Europe': 'Europe' },
+    tzLabels: ['Eastern', 'Central', 'Mountain', 'Pacific', 'Colombia', 'Central European'],
+    offMessages: [
+      'Off the clock — future you will hear back tomorrow',
+      'In tomorrow mode. Replies resume next business day',
+      'In a different time zone (and different tomorrow).',
+      'After-hours zone. Response loading… tomorrow.',
+      'Workday closed. Reopens in the morning.',
+      'The front desk is closed — we\'ll greet you tomorrow.',
+      'Lights dimmed. Service resumes in the morning.',
+      'Lobby closed for the night.',
+    ],
+  },
+  es: {
+    title:    'Ventanas de Jornada',
+    subtitle: 'Disponibilidad en tiempo real para tu equipo global',
+    footer:   'Se actualiza cada segundo · Horario laboral: 8:00 AM – 6:00 PM hora local',
+    available: 'Disponible',
+    regions: { 'US': 'EE.UU.', 'South America': 'Sudamérica', 'Europe': 'Europa' },
+    tzLabels: ['Este', 'Central', 'Montaña', 'Pacífico', 'Colombia', 'Europa Central'],
+    offMessages: [
+      'Fuera del horario — la respuesta llegará mañana.',
+      'En modo mañana. Respuestas el próximo día hábil.',
+      'En una zona horaria diferente (y un mañana diferente).',
+      'Zona fuera de horario. Respuesta en carga… mañana.',
+      'Jornada cerrada. Reabre por la mañana.',
+      'Recepción cerrada — te saludaremos mañana.',
+      'Luces atenuadas. El servicio se reanuda por la mañana.',
+      'Lobby cerrado por la noche.',
+    ],
+  },
+};
+
+// ── Zones ─────────────────────────────────────────────────────────
+const zones = [
+  { region: 'US',            tz: 'America/New_York'    },
+  { region: 'US',            tz: 'America/Chicago'     },
+  { region: 'US',            tz: 'America/Denver'      },
+  { region: 'US',            tz: 'America/Los_Angeles' },
+  { region: 'South America', tz: 'America/Bogota'      },
+  { region: 'Europe',        tz: 'Europe/Paris'        },
+];
+
+const WORK_START = 8, WORK_END = 18;
+
+// ── Build cards ───────────────────────────────────────────────────
+function buildCard(i) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="card-header">
+      <div class="region"  id="region-${i}"></div>
+      <div class="tz-label" id="tzlabel-${i}"></div>
+    </div>
+    <div class="clock-wrap">
+      <div class="clock-face">
+        <div class="ticks" id="ticks-${i}"></div>
+        <div class="hand hour-hand" id="hour-${i}"></div>
+        <div class="hand min-hand"  id="min-${i}"></div>
+        <div class="hand sec-hand"  id="sec-${i}"></div>
+        <div class="center-dot"></div>
+      </div>
+    </div>
+    <div class="digital-time" id="digital-${i}"></div>
+    <div class="divider"></div>
+    <div class="status-badge" id="status-${i}"></div>
+  `;
+  const ticksEl = card.querySelector(`#ticks-${i}`);
+  for (let t = 0; t < 60; t++) {
+    const tk = document.createElement('div');
+    tk.className = 'tick' + (t % 5 === 0 ? ' major' : '');
+    tk.style.transform = `rotate(${t * 6}deg)`;
+    ticksEl.appendChild(tk);
+  }
+  return card;
+}
+
+const grid = document.getElementById('clockGrid');
+zones.forEach((_, i) => grid.appendChild(buildCard(i)));
+
+// ── Time helpers ──────────────────────────────────────────────────
+function getRawTime(tz) {
+  const parts = new Date().toLocaleString('en-US', {
+    timeZone: tz, hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: false
+  }).split(':');
+  let h = parseInt(parts[0]), m = parseInt(parts[1]), s = parseInt(parts[2]);
+  if (h === 24) h = 0;
+  return { h, m, s };
+}
+
+function formatDigital(h, m, fmt) {
+  if (fmt === 24) {
+    return { time: `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`, ampm: '' };
+  }
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12  = h % 12 === 0 ? 12 : h % 12;
+  return { time: `${h12}:${String(m).padStart(2,'0')}`, ampm };
+}
+
+// ── Update clocks ─────────────────────────────────────────────────
+function updateClocks() {
+  const lang = strings[currentLang];
+  zones.forEach((z, i) => {
+    const { h, m, s } = getRawTime(z.tz);
+
+    // Hands
+    document.getElementById(`hour-${i}`).style.transform = `rotate(${(h % 12) * 30 + m * 0.5}deg)`;
+    document.getElementById(`min-${i}`).style.transform  = `rotate(${m * 6 + s * 0.1}deg)`;
+    document.getElementById(`sec-${i}`).style.transform  = `rotate(${s * 6}deg)`;
+
+    // Digital
+    const { time, ampm } = formatDigital(h, m, currentFmt);
+    document.getElementById(`digital-${i}`).innerHTML =
+      ampm ? `${time}<span>${ampm}</span>` : time;
+
+    // Status
+    const avail = h >= WORK_START && h < WORK_END;
+    const badge = document.getElementById(`status-${i}`);
+    if (avail) {
+      badge.className = 'status-badge available';
+      badge.innerHTML = `<div class="pulse"></div>${lang.available}`;
+    } else {
+      badge.className = 'status-badge offline';
+      badge.textContent = lang.offMessages[i % lang.offMessages.length];
+    }
+  });
+}
+
+// ── Language toggle ───────────────────────────────────────────────
+function setLang(lang) {
+  currentLang = lang;
+  const s = strings[lang];
+  document.getElementById('pageTitle').textContent    = s.title;
+  document.getElementById('pageSubtitle').textContent = s.subtitle;
+  document.getElementById('footerText').textContent   = s.footer;
+  document.querySelectorAll('#langToggle .tog-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === lang.toUpperCase());
+  });
+  zones.forEach((z, i) => {
+    document.getElementById(`region-${i}`).textContent  = s.regions[z.region] || z.region;
+    document.getElementById(`tzlabel-${i}`).textContent = s.tzLabels[i];
+  });
+  updateClocks();
+}
+
+// ── Format toggle ─────────────────────────────────────────────────
+function setFmt(fmt) {
+  currentFmt = fmt;
+  document.querySelectorAll('#fmtToggle .tog-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === fmt + 'H');
+  });
+  updateClocks();
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+setLang('en');
+setInterval(updateClocks, 1000);
+</script>
+</body>
+</html>
